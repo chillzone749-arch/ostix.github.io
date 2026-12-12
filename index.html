@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ØST</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #090b10; height: 100vh; width: 100vw; overflow: hidden;
+      display: flex; justify-content: center; align-items: center;
+      font-family: 'Courier New', Courier, monospace;
+      user-select: none; cursor: grab; position: relative;
+      padding-left: 160px;
+    }
+    body:active { cursor: grabbing; }
+    #ascii-canvas {
+      font-size: 9.5px; line-height: 8px; letter-spacing: 0.8px;
+      white-space: pre; text-align: center; font-weight: bold;
+    }
+    .social-sidebar {
+      position: fixed; left: 26px; top: 20px;
+      display: flex; flex-direction: column; align-items: center; gap: 16px;
+      z-index: 10;
+    }
+    .social-widget {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      text-decoration: none; cursor: pointer;
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+    .social-widget:hover { transform: scale(1.06); filter: brightness(1.15); }
+    .social-ascii {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 3.6px; line-height: 3.3px; letter-spacing: 0.3px;
+      font-weight: bold; white-space: pre;
+    }
+    .social-username {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 12px; letter-spacing: 1.5px; color: #88ADD9;
+      text-shadow: 0 0 6px rgba(136, 173, 217, 0.3); transition: 0.25s;
+    }
+    .steam-username {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
+      font-weight: 500; letter-spacing: 0.5px;
+    }
+    .social-widget:hover .social-username { color: #fff; text-shadow: 0 0 10px rgba(136, 173, 217, 0.8); }
+    .tt-widget:hover .social-username { color: #fff; text-shadow: 0 0 10px rgba(254, 44, 85, 0.65); }
+    .st-widget:hover .social-username { color: #fff; text-shadow: 0 0 10px rgba(102, 192, 244, 0.8); }
+    #divider-stream {
+      position: fixed; left: 205px; top: 0; height: 100vh;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px; line-height: 14px; letter-spacing: 4px;
+      font-weight: bold; white-space: pre;
+      pointer-events: none; z-index: 5; overflow: hidden;
+    }
+    @media (max-width: 900px) {
+      body { padding-left: 95px; }
+      #ascii-canvas { font-size: 6px; line-height: 5.2px; letter-spacing: 0.4px; }
+      .social-sidebar { left: 12px; top: 12px; gap: 10px; }
+      .social-widget { gap: 4px; }
+      .social-ascii { font-size: 2.8px; line-height: 2.5px; }
+      .social-username { font-size: 10px; }
+      #divider-stream { left: 118px; font-size: 10px; line-height: 12px; letter-spacing: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="social-sidebar">
+    <a href="https://t.me/Ostixxx" target="_blank" rel="noopener noreferrer" class="social-widget" title="Telegram @Ostixxx">
+      <pre id="tg-ascii" class="social-ascii"></pre>
+      <span class="social-username">@Ostixxx</span>
+    </a>
+
+    <a href="https://www.tiktok.com/@ost1x10st?" target="_blank" rel="noopener noreferrer" class="social-widget tt-widget" title="TikTok @ost1x10st">
+      <pre id="tt-ascii" class="social-ascii"></pre>
+      <span class="social-username">@ost1x10st</span>
+    </a>
+
+    <a href="https://steamcommunity.com/profiles/76561199757453633/" target="_blank" rel="noopener noreferrer" class="social-widget st-widget" title="Steam ØST3R">
+      <pre id="st-ascii" class="social-ascii"></pre>
+      <span class="social-username steam-username">ØST3R</span>
+    </a>
+  </div>
+
+  <pre id="divider-stream"></pre>
+  <pre id="ascii-canvas"></pre>
+
+  <script>
+    const tag = (col, txt, glow) => {
+  const s = document.createElement('span');
+  s.style.color = col;
+  if (glow) s.style.textShadow = '0 0 4px ' + col + '44';
+  s.textContent = txt;
+  return s;
+};
+
+// 1. Telegram
+(function() {
+  const el = document.getElementById('tg-ascii'), w = 64, h = 33;
+  const inTri = (px, py, ax, ay, bx, by, cx, cy) => {
+    const d1 = (px - bx) * (ay - by) - (ax - bx) * (py - by);
+    const d2 = (px - cx) * (by - cy) - (bx - cx) * (py - cy);
+    const d3 = (px - ax) * (cy - ay) - (cx - ax) * (py - ay);
+    return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+  };
+  for (let r = 0; r < h; r++) {
+    for (let c = 0; c < w; c++) {
+      const x = (c + 0.5) / w * 2 - 1, y = (r + 0.5) / h * 2 - 1, dist = Math.hypot(x, y);
+      if (dist > 0.98) { el.append(' '); continue; }
+      const topW = inTri(x, y, -0.58, -0.02, 0.46, -0.44, -0.18, 0.14);
+      const botW = inTri(x, y, -0.04, 0.22, 0.46, -0.44, 0.24, 0.46);
+      const fold = inTri(x, y, -0.18, 0.14, 0.46, -0.44, -0.04, 0.22);
+      const tail = inTri(x, y, -0.18, 0.14, -0.04, 0.22, -0.11, 0.44);
+      if (topW || botW) el.append(tag('#EEF5FC', '@'));
+      else if (fold) el.append(tag('#8FB6D9', '#'));
+      else if (tail) el.append(tag('#6596C4', '+'));
+      else el.append(tag('#2B78B8', dist > 0.92 ? ':' : '@'));
+    }
+    el.append('\n');
+  }
+})();
+
+// 2. TikTok
+(function() {
+  const el = document.getElementById('tt-ascii'), w = 64, h = 33;
+  const inNote = (x, y) => {
+    const stem = (x >= 0.02 && x <= 0.23 && y >= -0.78 && y <= 0.38);
+    const dFlag = Math.hypot(x - 0.56, y + 0.78);
+    const flag = (x >= 0.21 && x <= 0.62 && y >= -0.78 && y <= -0.22 && dFlag >= 0.34 && dFlag <= 0.57);
+    const dx = x + 0.14, dy = y - 0.36, dLoop = Math.hypot(dx, dy);
+    return stem || flag || ((dLoop >= 0.23 && dLoop <= 0.47) && !(dx > 0.03 && dy < -0.04));
+  };
+  for (let r = 0; r < h; r++) {
+    for (let c = 0; c < w; c++) {
+      const x = (c + 0.5) / w * 2 - 1, y = (r + 0.5) / h * 2 - 1;
+      const cyan = inNote(x + 0.075, y + 0.055), pink = inNote(x - 0.075, y - 0.055), mid = inNote(x, y);
+      if ((cyan && pink) || mid) el.append(tag('#F4F8FC', '@'));
+      else if (cyan) el.append(tag('#26C6DA', '#'));
+      else if (pink) el.append(tag('#E03558', '#'));
+      else el.append(' ');
+    }
+    el.append('\n');
+  }
+})();
+
+// 3. Steam
+(function() {
+  const el = document.getElementById('st-ascii'), w = 64, h = 33;
+  const distSeg = (px, py, ax, ay, bx, by) => {
+    const vx = bx - ax, vy = by - ay;
+    const t = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy)));
+    return Math.hypot(px - (ax + t * vx), py - (ay + t * vy));
+  };
+  for (let r = 0; r < h; r++) {
+    for (let c = 0; c < w; c++) {
+      const x = (c + 0.5) / w * 2 - 1, y = (r + 0.5) / h * 2 - 1, dist = Math.hypot(x, y);
+      if (dist > 0.98) { el.append(' '); continue; }
+      const dTop = Math.hypot(x - 0.34, y + 0.24), dBot = Math.hypot(x + 0.14, y - 0.36);
+      const vx = -0.48, vy = 0.60, len2 = vx * vx + vy * vy;
+      const t1 = ((x - 0.34) * vx + (y + 0.24) * vy) / len2;
+      const proj1 = Math.hypot(x - (0.34 + t1 * vx), y - (-0.24 + t1 * vy));
+      const inMainRod = (t1 >= 0 && t1 <= 1 && proj1 <= (0.36 * (1 - t1) + 0.24 * t1));
+      const inLeftRod = distSeg(x, y, -1.05, 0.04, -0.14, 0.36) <= 0.145;
+      const topW = (dTop <= 0.37 && dTop >= 0.24) || (dTop <= 0.15);
+      const botW = (dBot <= 0.27 && dBot >= 0.18) || (dBot <= 0.12);
+      const isWhite = (topW || botW || inMainRod || inLeftRod) && !(dTop < 0.24 && dTop > 0.15) && !(dBot < 0.18 && dBot > 0.12);
+      if (isWhite) el.append(tag('#F4F8FC', '@'));
+      else el.append(tag(y < -0.2 ? '#14294B' : y < 0.3 ? '#1A4478' : '#2167A6', dist > 0.92 ? ':' : '@'));
+    }
+    el.append('\n');
+  }
+})();
+
+// 4. Тройной светлый поток разделителя
+(function() {
+  const divEl = document.getElementById('divider-stream');
+  const pool = "01ØST#%+*:=.-/\\|";
+  const pal = ["#EEF5FC", "#C5DCF2", "#9EC1E6", "#78A6DB", "#82B85C", "#6BA346"];
+  let rowsCount = Math.ceil(window.innerHeight / 13) + 4;
+  const colsData = [0, 1, 2].map(idx => ({
+    chars: Array.from({ length: rowsCount }, () => pool[Math.floor(Math.random() * pool.length)]),
+    head: idx * 9, tick: 0, speed: idx === 1 ? 1 : 2
+  }));
+  window.addEventListener('resize', () => {
+    rowsCount = Math.ceil(window.innerHeight / 13) + 4;
+    colsData.forEach(c => { while (c.chars.length < rowsCount) c.chars.push(pool[Math.floor(Math.random() * pool.length)]); });
+  });
+  setInterval(() => {
+    colsData.forEach(col => {
+      if (++col.tick >= col.speed) {
+        col.tick = 0; col.chars.pop();
+        col.chars.unshift(pool[Math.floor(Math.random() * pool.length)]);
+        col.head = (col.head + 1) % rowsCount;
+      }
+      col.chars[Math.floor(Math.random() * col.chars.length)] = pool[Math.floor(Math.random() * pool.length)];
+    });
+    const frag = document.createDocumentFragment();
+    for (let r = 0; r < rowsCount; r++) {
+      for (let c = 0; c < 3; c++) {
+        const col = colsData[c], dist = (col.head - r + rowsCount) % rowsCount;
+        const color = dist === 0 ? pal[0] : dist < 4 ? pal[1] : dist < 10 ? pal[2] : dist < 16 ? pal[4] : dist < 22 ? pal[5] : pal[3];
+        frag.append(tag(color, col.chars[r], true));
+      }
+      frag.append('\n');
+    }
+    divEl.replaceChildren(frag);
+  }, 65);
+})();
+
+// 5. 3D ØST
+const out = document.getElementById('ascii-canvas');
+const cols = 160, rows = 68, chars = " .:-=+*#%@";
+const defX = 0.12, spdY = 0.011;
+let aY = 0, aX = defX, curSpd = spdY, drag = false, px = 0, py = 0;
+
+function getColor(c, r, minR, maxR) {
+  const ny = Math.max(0, Math.min(1, (r - minR) / Math.max(1, maxR - minR)));
+  const nx = c / cols, hill = 0.58 + Math.sin(nx * 3.2 - 0.5) * 0.045;
+  if (ny >= hill) {
+    const g = (ny - hill) / (1 - hill);
+    return g < 0.25 ? "#649C3D" : g < 0.55 ? "#4D852E" : g < 0.8 ? "#3D6E23" : "#2D5419";
+  }
+  const sky = ny / hill;
+  const cloud = Math.sin(nx*13+ny*6)*0.45 + Math.cos(nx*23-ny*14)*0.35 + Math.sin(nx*7+ny*19+1.4)*0.2 + (sky-0.35)*0.4;
+  if (cloud > 0.48) return "#AEC7E3";
+  if (cloud > 0.30) return "#88ADD9";
+  return sky < 0.3 ? "#2B5199" : sky < 0.6 ? "#3863B0" : sky < 0.85 ? "#4A78C4" : "#608ED4";
+}
+
+const pts = [];
+(function() {
+  const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+  cv.width = 300; cv.height = 110;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 300, 110);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 84px Arial, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('ØST', 150, 55);
+  const d = ctx.getImageData(0, 0, 300, 110).data;
+  for (let y = 0; y < 110; y += 2) {
+    for (let x = 0; x < 300; x += 2) {
+      if (d[(y * 300 + x) * 4] > 128) {
+        for (let z = -8; z <= 8; z += 1.4) {
+          pts.push({ x: (x - 150) * 0.48, y: (y - 55) * 0.48, z: z * 1.1, cap: Math.abs(z) >= 6.4 });
+        }
+      }
+    }
+  }
+})();
+
+const start = (x, y, t) => { if (!t.closest('.social-widget')) { drag = true; curSpd = 0; px = x; py = y; } };
+const move = (x, y, s) => { if (drag) { aY += (x - px) * s; aX += (y - py) * s; px = x; py = y; } };
+window.onmousedown = e => start(e.clientX, e.clientY, e.target);
+window.onmousemove = e => move(e.clientX, e.clientY, 0.008);
+window.onmouseup = () => drag = false;
+window.ontouchstart = e => start(e.touches[0].clientX, e.touches[0].clientY, e.target);
+window.ontouchmove = e => move(e.touches[0].clientX, e.touches[0].clientY, 0.01);
+window.ontouchend = () => drag = false;
+
+function loop() {
+  if (!drag) { aX += (defX - aX) * 0.035; curSpd += (spdY - curSpd) * 0.04; aY += curSpd; }
+  const buf = new Array(cols * rows).fill(' '), zb = new Array(cols * rows).fill(-Infinity);
+  const cY = Math.cos(aY), sY = Math.sin(aY), cX = Math.cos(aX), sX = Math.sin(aX);
+  let minR = rows, maxR = 0;
+
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    const x1 = p.x * cY - p.z * sY, z1 = p.z * cY + p.x * sY;
+    const y2 = p.y * cX - z1 * sX, z2 = z1 * cX + p.y * sX;
+    const zd = 115 + z2;
+    if (zd <= 1) continue;
+    const sc = 115 / zd, x = Math.round(cols / 2 + x1 * sc), y = Math.round(rows / 2 + y2 * sc * 0.55);
+    if (x >= 0 && x < cols && y >= 0 && y < rows) {
+      const idx = y * cols + x;
+      if (-z2 > zb[idx]) {
+        zb[idx] = -z2;
+        if (y < minR) minR = y;
+        if (y > maxR) maxR = y;
+        let sh = ((-z2 + 28) / 56) * (p.cap ? 1 : 0.65);
+        sh = Math.max(0.15, Math.min(0.99, sh));
+        buf[idx] = chars[Math.floor(sh * (chars.length - 1))];
+      }
+    }
+  }
+
+  const frag = document.createDocumentFragment();
+  for (let r = 0; r < rows; r++) {
+    let col = null, chunk = '';
+    for (let c = 0; c < cols; c++) {
+      const ch = buf[r * cols + c];
+      if (ch === ' ') {
+        if (col) { frag.append(tag(col, chunk, true)); col = null; chunk = ''; }
+        chunk += ' ';
+      } else {
+        const nc = getColor(c, r, minR, maxR);
+        if (nc === col) chunk += ch;
+        else {
+          if (col) frag.append(tag(col, chunk, true));
+          else if (chunk) frag.append(chunk);
+          col = nc; chunk = ch;
+        }
+      }
+    }
+    if (col) frag.append(tag(col, chunk, true));
+    else if (chunk) frag.append(chunk);
+    frag.append('\n');
+  }
+  out.replaceChildren(frag);
+  requestAnimationFrame(loop);
+}
+loop();
+  </script>
+</body>
+</html>
